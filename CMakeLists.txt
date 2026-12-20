@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(RenzyChessEngine VERSION 0.12.0 LANGUAGES CXX)
+project(RenzyChessEngine VERSION 0.13.0 LANGUAGES CXX)
 
 # Android distribution is ARM64-only. Host testing remains portable.
 if(ANDROID AND NOT ANDROID_ABI STREQUAL "arm64-v8a")
@@ -71,3 +71,7 @@ target_compile_features(kpk_generate PRIVATE cxx_std_17)
 add_executable(rce_selective_tests tests/selective_tests.cpp)
 target_link_libraries(rce_selective_tests PRIVATE renzy_chess)
 add_test(NAME chess_selective COMMAND rce_selective_tests)
+
+add_executable(rce_mobile_tests tests/mobile_tests.cpp)
+target_link_libraries(rce_mobile_tests PRIVATE renzy_chess)
+add_test(NAME chess_mobile COMMAND rce_mobile_tests)

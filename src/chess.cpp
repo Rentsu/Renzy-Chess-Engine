@@ -387,6 +387,12 @@ bool Position::in_check(Color c) const {
 
 std::vector<Move> Position::pseudo_moves(bool tactical_only) const {
     std::vector<Move> moves;
+    pseudo_moves_into(moves, tactical_only);
+    return moves;
+}
+
+void Position::pseudo_moves_into(std::vector<Move>& moves, bool tactical_only) const {
+    moves.clear();
     moves.reserve(tactical_only ? 32 : 96);
     Color enemy = opposite(turn_);
     auto add = [&](int from, int to, Piece type) {
@@ -477,7 +483,6 @@ std::vector<Move> Position::pseudo_moves(bool tactical_only) const {
             }
         }
     }
-    return moves;
 }
 
 void Position::apply(const Move& m) {
@@ -676,13 +681,18 @@ bool Position::legal_candidate(const Move& move, bool checked, Bitboard pinned) 
 }
 
 std::vector<Move> Position::filtered_moves(bool tactical_only) const {
-    auto moves = pseudo_moves(tactical_only);
+    std::vector<Move> moves;
+    legal_moves_into(moves, tactical_only);
+    return moves;
+}
+
+void Position::legal_moves_into(std::vector<Move>& moves, bool tactical_only) const {
+    pseudo_moves_into(moves, tactical_only);
     const bool checked = in_check(turn_);
     const auto pinned = checked ? Bitboard{0} : pinned_pieces();
     moves.erase(std::remove_if(moves.begin(), moves.end(), [&](const Move& move) {
         return !legal_candidate(move, checked, pinned);
     }), moves.end());
-    return moves;
 }
 
 std::vector<Move> Position::legal_moves() const {
@@ -694,10 +704,15 @@ std::vector<Move> Position::legal_tactical_moves() const {
 }
 
 bool Position::has_legal_move() const {
+    std::vector<Move> scratch;
+    return has_legal_move_into(scratch);
+}
+
+bool Position::has_legal_move_into(std::vector<Move>& scratch) const {
     const bool checked = in_check(turn_);
     const auto pinned = checked ? Bitboard{0} : pinned_pieces();
-    const auto moves = pseudo_moves();
-    return std::any_of(moves.begin(), moves.end(), [&](const Move& move) {
+    pseudo_moves_into(scratch, false);
+    return std::any_of(scratch.begin(), scratch.end(), [&](const Move& move) {
         return legal_candidate(move, checked, pinned);
     });
 }

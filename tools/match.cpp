@@ -1,4 +1,5 @@
 #include "renzy/search.hpp"
+#include "renzy/time_control.hpp"
 
 #include <algorithm>
 #include <array>
@@ -32,7 +33,7 @@ struct Outcome {
     std::string result;
     std::string reason;
     unsigned plies = 0;
-    std::array<Stats, 2> stats{}; // 011, 012
+    std::array<Stats, 2> stats{}; // 012, 013
     std::string moves;
 };
 
@@ -58,7 +59,7 @@ Outcome play(Position position, Color new_side, const Budget& budget) {
         };
         const auto status = position.status();
         if (status == Status::Checkmate) {
-            return finish(position.turn() == new_side ? "011" : "012", "mate");
+            return finish(position.turn() == new_side ? "012" : "013", "mate");
         }
         if (status == Status::Stalemate) return finish("draw", "stalemate");
         if (position.insufficient_material()) return finish("draw", "material");
@@ -82,11 +83,10 @@ Outcome play(Position position, Color new_side, const Budget& budget) {
         limits.adaptive_lmr = true;
         limits.positional = true;
         limits.endgame = true;
-        limits.continuation = newer;
-        limits.mate_safety = newer;
-        limits.singular = newer && budget.experimental;
-        limits.late_prune = newer && budget.experimental;
-        limits.q_prune = newer && budget.experimental;
+        limits.continuation = true;
+        limits.mate_safety = true;
+        limits.fast_picker = newer;
+        limits.hash_age = newer && budget.experimental;
         limits.endgame_weights = budget.weights;
         limits.prior_keys = history;
         const auto started = std::chrono::steady_clock::now();
@@ -184,9 +184,9 @@ int main(int argc, char** argv) {
             {"queen-conversion", Position::from_fen(
                 "4k3/8/8/8/8/3K4/8/7Q w - - 0 1")}
         };
-        std::cout << "position,012_color,budget_type,budget,max_plies,race,opposition,mode,result,reason,plies,"
-                  << "011_nodes,011_us,011_depth_sum,011_moves,012_nodes,012_us,"
-                  << "012_depth_sum,012_moves,moves\n";
+        std::cout << "position,013_color,budget_type,budget,max_plies,race,opposition,mode,result,reason,plies,"
+                  << "012_nodes,012_us,012_depth_sum,012_moves,013_nodes,013_us,"
+                  << "013_depth_sum,013_moves,moves\n";
         for (const auto& fixture : positions) {
             if (budget.endgame_only && fixture.second.base_evaluation().phase > 2) continue;
             for (Color side : {Color::White, Color::Black}) {

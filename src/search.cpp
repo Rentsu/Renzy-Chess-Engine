@@ -1,5 +1,7 @@
 #include "renzy/search.hpp"
 #include "renzy/transposition.hpp"
+#include "renzy/move_picker.hpp"
+#include "renzy/time_control.hpp"
 
 #include <algorithm>
 #include <array>
@@ -25,7 +27,7 @@ Piece piece_type(unsigned char code) {
 class Searcher {
 public:
     Searcher(SearchLimits limits, std::chrono::steady_clock::time_point started)
-        : limits_(limits), table_(std::size_t{limits.hash_mib} * 1024 * 1024, limits.clustered_hash),
+        : limits_(limits), table_(std::size_t{limits.hash_mib} * 1024 * 1024, limits.clustered_hash, limits.hash_age),
           evaluator_(limits.positional, limits.pawn_slots, limits.endgame, limits.endgame_weights), started_(started) {
         if (limits_.continuation) {
             counters_.resize(2 * 64 * 64);
@@ -80,6 +82,7 @@ public:
             if (depth != first_depth && !visit()) break;
 
             if (cancelled()) break;
+            table_.new_generation();
             int low = -infinity;
             int high = infinity;
             if (limits_.aspiration && result.completed_depth >= 2 &&
@@ -118,6 +121,10 @@ public:
             }
             if (stopped_) break;
 
+            const bool prior = result.completed_depth != 0;
+            const bool same_move = prior && result.best_move == best;
+            const bool volatile_score = prior && std::abs(score - result.score) >= 80;
+            stable_iterations_ = same_move && !volatile_score ? stable_iterations_ + 1 : 0;
             result.best_move = best;
             result.score = score;
             result.completed_depth = depth;
@@ -128,6 +135,14 @@ public:
             // Search the previous iteration's principal move first.
             auto chosen = std::find(moves.begin(), moves.end(), best);
             std::rotate(moves.begin(), chosen, chosen + 1);
+            if (depth < limits_.depth && limits_.soft_time_limit.count() > 0) {
+                const TimeBudget budget{limits_.soft_time_limit, limits_.time_limit};
+                const auto soft = adjusted_soft(budget, stable_iterations_, volatile_score);
+                if (std::chrono::steady_clock::now() - started_ >= soft) {
+                    soft_stopped_ = true;
+                    break;
+                }
+            }
         }
         update_stats(result);
         return result;
@@ -161,9 +176,38 @@ private:
         result.singular_extensions = singular_extensions_;
         result.late_prunes = late_prunes_;
         result.q_prunes = q_prunes_;
+        result.picker_nodes = picker_nodes_;
+        result.picker_moves = picker_moves_;
+        result.picker_rated = picker_rated_;
+        result.hash_rejections = table_.rejections();
+        result.stable_iterations = stable_iterations_;
+        result.soft_stopped = soft_stopped_;
     }
 
     SearchLimits limits_;
+    std::array<std::vector<Move>, 32> move_scratch_{};
+    std::array<MovePicker, 32> pickers_{};
+    std::uint64_t picker_nodes_ = 0;
+    std::uint64_t picker_moves_ = 0;
+    std::uint64_t picker_rated_ = 0;
+    unsigned stable_iterations_ = 0;
+    bool soft_stopped_ = false;
+
+    void prepare_picker(const Position& position, const std::vector<Move>& moves,
+                        const std::optional<Move>& hint, unsigned ply, bool main) {
+        ++picker_nodes_;
+        pickers_[ply].reset(moves, hint, [&](const Move& move) {
+            ++picker_rated_;
+            return main && limits_.optimized && !tactical(position, move)
+                ? quiet_priority(position, move, ply) : priority(position, move);
+        });
+    }
+
+    std::size_t pick(unsigned ply, std::size_t ordinal, bool fast) {
+        if (!fast) return ordinal;
+        ++picker_moves_;
+        return pickers_[ply].next();
+    }
     TranspositionTable table_;
     Evaluator evaluator_;
     std::uint64_t hits_ = 0;
@@ -517,9 +561,15 @@ private:
         const bool checked = position.in_check(position.turn());
         const bool extend = limits_.advanced && checked && remaining <= 0 &&
                             remaining > -2;
-        std::vector<Move> moves;
-        if (checked) moves = position.legal_moves();
-        const bool has_move = checked ? !moves.empty() : position.has_legal_move();
+        std::vector<Move> local_moves;
+        auto& moves = limits_.fast_picker ? move_scratch_[ply] : local_moves;
+        if (checked) {
+            if (limits_.fast_picker) position.legal_moves_into(moves, false);
+            else moves = position.legal_moves();
+        }
+        const bool has_move = checked ? !moves.empty()
+            : limits_.fast_picker ? position.has_legal_move_into(moves)
+                                  : position.has_legal_move();
         if (extend && has_move) ++check_extensions_;
         if (!has_move || (remaining <= 0 && !extend)) {
             const int score = !has_move ? terminal(position, ply) : evaluator_.score(position);
@@ -536,16 +586,21 @@ private:
                 return best;
             }
             alpha = std::max(alpha, best);
-            moves = position.legal_tactical_moves();
+            if (limits_.fast_picker) position.legal_moves_into(moves, true);
+            else moves = position.legal_tactical_moves();
         }
 
-        order(position, moves);
-        prioritize(moves, hint);
+        if (limits_.fast_picker) prepare_picker(position, moves, hint, ply, false);
+        else {
+            order(position, moves);
+            prioritize(moves, hint);
+        }
         const bool prune = limits_.q_prune && !verifying_ && !null_active_ &&
             !checked && beta - alpha == 1 && alpha >= 0 &&
             alpha < mate_score - 1000 && position.halfmove_clock() < 90 &&
             position.base_evaluation().phase > 2;
-        for (const auto& move : moves) {
+        for (std::size_t ordinal = 0; ordinal < moves.size(); ++ordinal) {
+            const auto& move = moves[pick(ply, ordinal, limits_.fast_picker)];
             Position child = position;
             child.apply(move);
             if (prune && move.promotion == Piece::None && !(hint == move) &&
@@ -634,7 +689,10 @@ private:
         if (auto score = probe(position, depth, false, ply,
                                alpha, beta, hint)) return *score;
 
-        auto moves = position.legal_moves();
+        std::vector<Move> local_moves;
+        auto& moves = limits_.fast_picker ? move_scratch_[ply] : local_moves;
+        if (limits_.fast_picker) position.legal_moves_into(moves, false);
+        else moves = position.legal_moves();
         if (moves.empty() || depth == 0) {
             int score = moves.empty() ? terminal(position, ply)
                                       : evaluator_.score(position);
@@ -667,8 +725,13 @@ private:
             }
         }
 
-        order_main(position, moves, ply);
-        prioritize(moves, hint);
+        // The experimental singular verifier retains the old sorted list.
+        const bool fast = limits_.fast_picker && !limits_.singular;
+        if (fast) prepare_picker(position, moves, hint, ply, true);
+        else {
+            order_main(position, moves, ply);
+            prioritize(moves, hint);
+        }
         int best = -infinity;
         std::optional<Move> best_move;
         const bool checked = (limits_.advanced || limits_.futility || limits_.late_prune) &&
@@ -695,7 +758,8 @@ private:
         // Store indices of searched quiet moves; no per-node heap allocation.
         std::array<std::uint16_t, 256> failed_quiets;
         unsigned failed_count = 0;
-        for (std::size_t index = 0; index < moves.size(); ++index) {
+        for (std::size_t ordinal = 0; ordinal < moves.size(); ++ordinal) {
+            const auto index = pick(ply, ordinal, fast);
             const auto& move = moves[index];
             Position child = position;
             child.apply(move);
@@ -775,9 +839,11 @@ private:
 
 SearchResult search(const Position& position, SearchLimits limits) {
     if (limits.depth == 0 || limits.depth > 12 || limits.nodes == 0 ||
-        limits.quiescence_depth > 12 || limits.hash_mib > 64 || limits.pawn_slots > 16384) {
+        limits.quiescence_depth > 12 || limits.hash_mib > 64 || limits.pawn_slots > 16384 ||
+        limits.soft_time_limit.count() < 0 || limits.time_limit.count() < 0 ||
+        (limits.soft_time_limit.count() > 0 && limits.soft_time_limit > limits.time_limit)) {
         throw std::invalid_argument(
-            "Depth 1..12, q-depth 0..12, positive nodes, hash 0..64 MiB, pawn slots 0..16384");
+            "Depth 1..12, q-depth 0..12, positive nodes, hash 0..64 MiB, pawn slots 0..16384, valid soft/hard time limits");
     }
     return Searcher(limits, std::chrono::steady_clock::now()).run(position);
 }

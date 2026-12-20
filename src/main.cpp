@@ -73,13 +73,13 @@ int main(int argc, char** argv) {
                           ? detail.white_score() : -detail.white_score()) << '\n';
             return 0;
         }
-        if (argc < 3 || argc > 21 ||
+        if (argc < 3 || argc > 23 ||
             (std::string(argv[1]) != "perft" &&
              std::string(argv[1]) != "divide" &&
              std::string(argv[1]) != "search")) {
             std::cerr << "Usage: rce perft|divide DEPTH [quoted FEN]\n"
                       << "       rce search DEPTH [FEN|startpos] [seed] [nodes] "
-                      << "[qdepth] [hashMiB] [optimized:0|1] [advanced:0|1] [modern:0|1] [speed:0|1] [futility:0|1] [positional:0|1] [pawnSlots] [endgame:0|1] [continuation:0|1] [singular:0|1] [latePrune:0|1] [qPrune:0|1] [mateSafety:0|1]\n"
+                      << "[qdepth] [hashMiB] [optimized:0|1] [advanced:0|1] [modern:0|1] [speed:0|1] [futility:0|1] [positional:0|1] [pawnSlots] [endgame:0|1] [continuation:0|1] [singular:0|1] [latePrune:0|1] [qPrune:0|1] [mateSafety:0|1] [fastPicker:0|1] [hashAge:0|1]\n"
                       << "       rce eval [quoted FEN] [positional:0|1] [endgame:0|1]\n";
             return 2;
         }
@@ -219,6 +219,8 @@ int main(int argc, char** argv) {
             limits.late_prune = flag(18, false);
             limits.q_prune = flag(19, false);
             limits.mate_safety = flag(20, true);
+            limits.fast_picker = flag(21, true);
+            limits.hash_age = flag(22, false);
             auto result = renzy::chess::search(pos, limits);
             std::cout << "Best move: "
                       << (result.best_move ? result.best_move->uci() : "none")
@@ -253,6 +255,10 @@ int main(int argc, char** argv) {
                       << "\nSingular extensions: " << result.singular_extensions
                       << "\nLate prunes: " << result.late_prunes
                       << "\nQ prunes: " << result.q_prunes
+                      << "\nPicker nodes: " << result.picker_nodes
+                      << "\nPicker moves: " << result.picker_moves
+                      << "\nPicker rated: " << result.picker_rated
+                      << "\nHash rejections: " << result.hash_rejections
                       << "\nCompleted: " << (result.completed ? "yes" : "no")
                       << "\nSeconds: " << std::chrono::duration<double>(
                              std::chrono::steady_clock::now() - start).count()

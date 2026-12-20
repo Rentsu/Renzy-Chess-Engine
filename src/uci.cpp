@@ -1,5 +1,6 @@
 #include "renzy/uci.hpp"
 #include "renzy/search.hpp"
+#include "renzy/time_control.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -41,7 +42,7 @@ public:
         std::string command;
         stream >> command;
         if (command == "uci") {
-            send("id name Renzy Chess Engine 0.12.0\nid author Renzy\n"
+            send("id name Renzy Chess Engine 0.13.0\nid author Renzy\n"
                  "option name Hash type spin default 4 min 0 max 64\n"
                  "option name Advanced type check default true\n"
                  "option name Modern type check default true\n"
@@ -54,7 +55,11 @@ public:
                  "option name Singular type check default false\n"
                  "option name LatePrune type check default false\n"
                  "option name QPrune type check default false\n"
-                 "option name MateSafety type check default true\nuciok");
+                 "option name MateSafety type check default true\n"
+                 "option name FastPicker type check default true\n"
+                 "option name HashAge type check default false\n"
+                 "option name AdaptiveTime type check default true\n"
+                 "option name MoveOverhead type spin default 20 min 0 max 1000\nuciok");
         } else if (command == "isready") {
             send("readyok");
         } else if (command == "quit") {
@@ -76,13 +81,18 @@ public:
                 const auto size = number(value);
                 if (size > 64) throw std::invalid_argument("Hash range 0..64");
                 hash_ = static_cast<unsigned>(size);
+            } else if (name == "MoveOverhead") {
+                const auto size = number(value);
+                if (size > 1000) throw std::invalid_argument("MoveOverhead range 0..1000");
+                move_overhead_ = static_cast<unsigned>(size);
             } else if (name == "PawnSlots") {
                 const auto size = number(value);
                 if (size > 16384) throw std::invalid_argument("PawnSlots range 0..16384");
                 pawn_slots_ = static_cast<unsigned>(size);
             } else if (name == "Advanced" || name == "Modern" ||
                        name == "Speed" || name == "Futility" || name == "Positional" || name == "Endgame" || name == "Continuation" ||
-                       name == "Singular" || name == "LatePrune" || name == "QPrune" || name == "MateSafety") {
+                       name == "Singular" || name == "LatePrune" || name == "QPrune" || name == "MateSafety" || name == "FastPicker" ||
+                       name == "HashAge" || name == "AdaptiveTime") {
                 if (value != "true" && value != "false") {
                     throw std::invalid_argument("Expected true or false");
                 }
@@ -96,7 +106,10 @@ public:
                 else if (name == "Singular") singular_ = value == "true";
                 else if (name == "LatePrune") late_prune_ = value == "true";
                 else if (name == "QPrune") q_prune_ = value == "true";
-                else mate_safety_ = value == "true";
+                else if (name == "MateSafety") mate_safety_ = value == "true";
+                else if (name == "FastPicker") fast_picker_ = value == "true";
+                else if (name == "HashAge") hash_age_ = value == "true";
+                else adaptive_time_ = value == "true";
             }
         } else if (command == "position") {
             stop();
@@ -142,6 +155,10 @@ private:
     bool late_prune_ = false;
     bool q_prune_ = false;
     bool mate_safety_ = true;
+    bool fast_picker_ = true;
+    bool hash_age_ = false;
+    bool adaptive_time_ = true;
+    unsigned move_overhead_ = 20;
     unsigned pawn_slots_ = 4096;
     std::vector<std::uint64_t> prior_keys_;
 
@@ -215,6 +232,8 @@ private:
         limits.late_prune = late_prune_;
         limits.q_prune = q_prune_;
         limits.mate_safety = mate_safety_;
+        limits.fast_picker = fast_picker_;
+        limits.hash_age = hash_age_;
         limits.stop = &stop_;
         std::uint64_t wtime = 0, btime = 0, winc = 0, binc = 0;
         std::uint64_t movetime = 0, moves_to_go = 30;
@@ -280,11 +299,18 @@ private:
             const bool white = position_.turn() == Color::White;
             const auto remaining = white ? wtime : btime;
             const auto increment = white ? winc : binc;
-            const auto reserve = std::min<std::uint64_t>(50, remaining / 10);
-            const auto budget = std::min(remaining - reserve,
-                remaining / moves_to_go + increment / 2);
-            limits.time_limit = std::chrono::milliseconds(
-                std::max<std::uint64_t>(1, budget));
+            if (adaptive_time_) {
+                const auto budget = clock_budget(remaining, increment, moves_to_go,
+                                                 move_overhead_);
+                limits.soft_time_limit = budget.soft;
+                limits.time_limit = budget.hard;
+            } else {
+                const auto reserve = std::min<std::uint64_t>(50, remaining / 10);
+                const auto budget = std::min(remaining - reserve,
+                    remaining / moves_to_go + increment / 2);
+                limits.time_limit = std::chrono::milliseconds(
+                    std::max<std::uint64_t>(1, budget));
+            }
         }
         const bool wait_for_stop = infinite ||
             (!explicit_limit && !clock && !fixed_time);

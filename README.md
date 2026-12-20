@@ -1,6 +1,6 @@
 # Renzy Chess Engine
 
-**Build 012 · v0.12.0 · C++17 · Android ARM64**
+**Build 013 · v0.13.0 · C++17 · Android ARM64**
 
 Standalone offline chess engine. No external chess libraries, evaluation
 networks, opening books or runtime dependencies.
@@ -58,6 +58,10 @@ setoption name MateSafety value true
 setoption name Singular value false
 setoption name LatePrune value false
 setoption name QPrune value false
+setoption name FastPicker value true
+setoption name HashAge value false
+setoption name AdaptiveTime value true
+setoption name MoveOverhead value 20
 ucinewgame
 position startpos moves e2e4 e7e5
 go depth 6
@@ -70,7 +74,7 @@ Wait for `bestmove` before sending another search. Supported commands:
 - `go depth N`, `go nodes N`, `go movetime MS`
 - `go wtime MS btime MS winc MS binc MS movestogo N`
 - `go infinite` and `go searchmoves ...`
-- `setoption name Hash value N` (0–64 MiB), `Advanced`, `Modern`, `Speed`, `Futility`, `Positional`, `Endgame`, `Continuation`, `MateSafety`, `Singular`, `LatePrune` and `QPrune` (true/false), `PawnSlots` (0–16,384)
+- `setoption name Hash value N` (0–64 MiB), `Advanced`, `Modern`, `Speed`, `Futility`, `Positional`, `Endgame`, `Continuation`, `MateSafety`, `Singular`, `LatePrune`, `QPrune`, `FastPicker`, `HashAge` and `AdaptiveTime` (true/false), `PawnSlots` (0–16,384), `MoveOverhead` (0–1000 ms)
 
 One worker handles search while the main thread receives commands.
 Stop, time and node limits return the last completed iteration, or a
@@ -81,9 +85,12 @@ cutoffs may truncate the PV. Terminal positions return `bestmove 0000`.
 Depth is capped at 12, including infinite mode: if the cap is reached,
 infinite mode waits for stop before returning the move. Pondering,
 MultiPV, threads options and other specialized go parameters are not
-implemented. Clock management uses a simple remaining-time / moves-to-go
-allocation plus half the increment, with a small reserve. Timing is
-best effort, not a real-time guarantee.
+implemented. AdaptiveTime allocates a soft target and a hard ceiling from the
+remaining clock, moves-to-go and increment. MoveOverhead reserves
+time for communication and scheduling. The soft target is checked
+only between completed iterations and adapts to move stability and
+score volatility. Fixed movetime still uses a hard limit only.
+Timing is best effort, not a real-time guarantee.
 
 ## Search
 
@@ -258,10 +265,40 @@ Build 012 adds:
   and 12 mate-in-three KQK positions, plus selective-path, legal PV,
   determinism, compatibility, node-budget and stop tests.
 
+Build 013 adds:
+
+- **Reusable move generation:** per-ply vectors retain capacity across
+  recursive calls. The same legal filtering and natural generation order
+  are used, including castling, en passant, promotions, and evasions.
+  The vector-returning public API remains available.
+- **Staged move picker:** TT hint first, lazy selection of the first three
+  moves, then sort the remainder only if needed. Priorities are computed
+  once (except the TT hint), with original indices breaking ties. The
+  per-ply rating vector also retains capacity. The experimental singular
+  verifier keeps the original main-search ordering; quiescence still uses
+  the fast path. FastPicker=false restores the old path.
+- **Age-aware TT replacement (experimental):** one extra byte per slot
+  within the configured hash budget. Each iterative-deepening pass advances
+  the generation. Stale entries lose replacement priority; a fresh strong
+  entry can reject a poor colliding candidate. Key, reversible-history
+  context and equal-horizon cutoff checks are unchanged. HashAge is
+  disabled by default because replacement can alter selective search.
+- **Adaptive UCI time management:** the soft target uses available clock
+  divided by moves-to-go plus half of increment; the hard ceiling is
+  capped at three times target and available time after reserve. Three
+  or more stable iterations reduce the soft target by roughly 25%;
+  changed best moves or score swings of at least 80 cp can double it.
+  Both are bounded by the hard ceiling. The hard limit, node limit and
+  external stop remain independent. An expired soft target never discards
+  a completed iteration. AdaptiveTime=false restores Build 012 timing.
+- **MoveOverhead:** optional time reserve in milliseconds (default 20).
+  Fixed-depth, node-only and fixed-movetime behavior is unchanged.
+
 The legacy evaluation API remains unchanged. The C++ API preserves
 Build 006-compatible search defaults; exact board optimizations remain
-always enabled. CLI/UCI defaults enable Continuation and MateSafety
-alongside Build 011 features; Singular, LatePrune, QPrune and Futility
+always enabled. CLI/UCI defaults enable Continuation, MateSafety and
+FastPicker alongside Build 011 features. AdaptiveTime defaults on in
+UCI clock mode only. Singular, LatePrune, QPrune, Futility and HashAge
 are experimental and disabled by default.
 
 ```cpp
@@ -279,6 +316,7 @@ limits.pawn_slots = 4096;
 limits.endgame = true;
 limits.continuation = true;
 limits.mate_safety = true;
+limits.fast_picker = true;
 auto result = renzy::chess::search(position, limits);
 ```
 
@@ -288,16 +326,19 @@ through `limits.endgame_weights`. Endgame search features require
 positional mode.
 
 ```text
-rce search DEPTH [FEN|startpos] [seed] [nodes] [qdepth] [hashMiB] [optimized:0|1] [advanced:0|1] [modern:0|1] [speed:0|1] [futility:0|1] [positional:0|1] [pawnSlots] [endgame:0|1] [continuation:0|1] [singular:0|1] [latePrune:0|1] [qPrune:0|1] [mateSafety:0|1]
+rce search DEPTH [FEN|startpos] [seed] [nodes] [qdepth] [hashMiB] [optimized:0|1] [advanced:0|1] [modern:0|1] [speed:0|1] [futility:0|1] [positional:0|1] [pawnSlots] [endgame:0|1] [continuation:0|1] [singular:0|1] [latePrune:0|1] [qPrune:0|1] [mateSafety:0|1] [fastPicker:0|1] [hashAge:0|1]
 rce perft|divide DEPTH [FEN]
 rce eval [FEN] [positional:0|1] [endgame:0|1]
 rce kpk FEN
 ```
 
-Build 011-compatible search: final flags
-`1 1 1 1 0 1 4096 1 0 0 0 0 0`; in UCI turn Continuation and MateSafety
-off, leaving all experimental flags off. Build 010-compatible also
+Build 012-compatible search: final flags
+`1 1 1 1 0 1 4096 1 1 0 0 0 1 0 0`; in UCI turn FastPicker and
+AdaptiveTime off, leaving experimental flags off. Build 011-compatible
+also disables Continuation and MateSafety. Build 010-compatible also
 disables Endgame. Build 009-compatible also disables Positional.
+For API timed searches set time_limit to the hard ceiling and
+soft_time_limit to an optional target no greater than the hard ceiling.
 These preserve search semantics, not wall-clock performance.
 Depth 1–12, quiescence 0–12, hash 0–64 MiB, pawn cache 0–16,384 slots.
 Perft/divide 0–8. CLI default node cap 1,000,000; UCI has no node cap
@@ -323,60 +364,72 @@ does not account for clocks or repetition history.
 ## Benchmark
 
 ```sh
-python3 tools/benchmark.py --runs 3 --experimental
-python3 tools/benchmark.py --baseline /path/to/build011/rce --runs 3 --experimental
-./build/rce_match nodes 5000 120 90 12 all default
-./build/rce_match nodes 5000 120 90 12 all experimental
+python3 tools/benchmark.py --runs 3 --hash-age
+python3 tools/benchmark.py --baseline /path/to/build012/rce --runs 3 --hash-age
 ./build/rce_match time 12 120 90 12 all default
+./build/rce_match nodes 5000 120 90 12 all experimental
+python3 tools/time_benchmark.py --baseline /path/to/build012/rce --runs 3
 ```
 
-The fixed-depth script compares the original 011 binary with the 012
-default configuration; `--experimental` additionally enables singular,
-late and q pruning. Without an external binary it uses 011-compatible
-flags. The eight performance positions now include two depth-eight
-tests. A mate-in-three regression is included in the tactical diagnostics.
-The self-play referee runs paired color games and records all UCI moves,
-nodes, depth sums and time; the baseline is compatibility mode.
-Measured eight performance fixtures (five runs per configuration,
-summed median elapsed time):
+The fixed-depth script compares actual Build 012 with the new default
+and optional age-aware hash. Compatibility uses the old picker and
+hash policy. The nine performance fixtures include a depth-nine rook
+ending. The timed tournament compares old and new pickers with equal
+hard deadlines; the fixed-node experimental tournament also enables
+HashAge. The clock study measures identical UCI clock commands across
+Build 012 and both Build 013 time allocation modes. It measures
+host pipe/scheduling overhead in addition to engine runtime.
 
-| Configuration | Nodes | Seconds | Basic tactics | KPK checks |
+Measured nine performance fixtures (five runs per configuration,
+summed median search time):
+
+| Configuration | Nodes | Seconds | Basic tactics | KPK |
 |---|---:|---:|---:|---:|
-| Build 011 | 1,362,784 | 1.862075 | 4/5 | 6/6 |
-| Build 012 default | 1,222,035 | 1.729686 | 5/5 | 6/6 |
-| Build 012 experimental | 1,378,426 | 2.164631 | 5/5 | 6/6 |
+| Build 012 | 1,468,421 | 2.166304 | 5/5 | 6/6 |
+| Build 013 default | 1,468,421 | 2.004680 | 5/5 | 6/6 |
+| Build 013 HashAge | 1,354,565 | 1.773275 | 5/5 | 6/6 |
 
-Default mode used 10.33% fewer nodes and 7.11% less summed median
-host search time on this suite. All eight selected root moves were
-unchanged; the depth-eight opening score changed from +2 to 0 cp.
-Compatibility mode reproduced all 21 fixtures' nodes, moves and scores.
-The extra tactical diagnostic is the verified mate-in-three regression:
-011 scored +1093 cp, while 012 found mate in three. Both versions still
-differ from the two historical shallow-quiescence references (not
-oracle-proven puzzle answers).
+Default 013 preserves moves, scores, nodes and completed depth across
+all 22 fixtures, with 7.46% less summed median host time on the nine
+performance fixtures. HashAge reduced nodes by 7.75% on these fixtures,
+but altered the search tree and remains experimentally gated.
+The two historical shallow-quiescence reference differences persist.
 
-| Paired tournament (32 games each) | 012 wins | Losses | Draws | Unfinished |
+| Paired tournament (32 games each) | 013 wins | Losses | Draws | Unfinished |
 |---|---:|---:|---:|---:|
-| Default, 5000 nodes/move | 9 | 11 | 9 | 3 |
-| Experimental, 5000 nodes/move | 10 | 10 | 9 | 3 |
-| Default, 12 ms/move | 10 | 10 | 9 | 3 |
+| Default, 12 ms/move | 6 | 7 | 13 | 6 |
+| HashAge, 5000 nodes/move | 9 | 9 | 10 | 4 |
 
-Ninety-six games, 120-ply cap, no illegal moves. Conversion fixtures are
-intentionally asymmetric and paired by color. Unfinished games are not
-draws. The mixed match results and slower experimental aggregate do not
-justify enabling the riskier features by default or estimating Elo.
-See the benchmark CSVs and verification report for measured results.
+Both use a 120-ply cap; asymmetric conversion positions are paired by
+color. No illegal moves. Unfinished games are not draws.
+
+UCI clock study: three positions, three clock regimes, three repeats
+per engine/mode (81 searches). Median elapsed milliseconds:
+
+| Engine / mode | 100 ms remaining | 1500 ms remaining | 1000 ms + 100 ms increment |
+|---|---:|---:|---:|
+| 012 | 3.257 | 50.330 | 100.374 |
+| 013 legacy clock | 3.224 | 50.288 | 100.364 |
+| 013 adaptive clock | 4.358 | 84.907 | 254.972 |
+
+No measured elapsed time exceeded the remaining clock. Adaptive mode
+used more time on these clock settings and achieved higher average
+completed depths; this is not a time-matched performance or strength
+comparison. Very fast clocks and scheduling still require device tests.
+See the CSV files and verification report in benchmarks/.
 
 ## Limitations
 
-- Exact theoretical results cover KPK only, not larger tablebases.
-  Pawn races, opposition and fortress scaling beyond KPK are heuristic.
-- Singular and both pruning experiments remain optional, as they may
-  miss tactical resources and have not proven an overall strength gain.
-- Search depth remains capped at 12. Neither a new Elo rating nor
-  overall playing-strength improvement is established.
+- Exact theoretical results cover KPK only. Larger endgames use
+  heuristic evaluation.
+- Age-aware hash, singular extensions and both pruning experiments
+  remain optional; selective-search results can differ.
+- Soft/hard time handling is best effort. Scheduler stalls, setup,
+  protocol overhead and system load can overshoot the intended deadline.
+- Search depth remains capped at 12. No calibrated Elo or general
+  playing-strength improvement is established.
 - Android ARM64 cross-build and physical device execution remain
-  unverified: CMake and the NDK were unavailable on the test host.
+  unverified: CMake and NDK were unavailable on the test host.
 - No opening book, NNUE, larger endgame tablebases, persistent hash,
   pondering, MultiPV, multithreaded search or JNI.
 

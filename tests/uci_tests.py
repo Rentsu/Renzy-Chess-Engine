@@ -49,7 +49,7 @@ def main():
     try:
         send("uci")
         reply = until("uciok")
-        check(any("0.12.0" in line for line in reply), "Build identification")
+        check(any("0.13.0" in line for line in reply), "Build identification")
         check(any("option name Hash" in line for line in reply), "Hash advertised")
         check(any("option name Positional" in line for line in reply), "Positional advertised")
         check(any("option name PawnSlots" in line for line in reply), "Pawn slots advertised")
@@ -58,6 +58,15 @@ def main():
             check(any(f"option name {option} " in line for line in reply),
                   f"{option} advertised")
             send(f"setoption name {option} value true")
+        for option in ("FastPicker", "HashAge", "AdaptiveTime", "MoveOverhead"):
+            check(any(f"option name {option} " in line for line in reply),
+                  f"{option} advertised")
+        send("setoption name MoveOverhead value 1001")
+        until("info string MoveOverhead range")
+        send("setoption name MoveOverhead value 10")
+        send("setoption name FastPicker value true")
+        send("setoption name HashAge value true")
+        send("setoption name AdaptiveTime value true")
         send("setoption name QPrune value invalid")
         until("info string Expected true or false")
         send("setoption name PawnSlots value 16385")

@@ -3,6 +3,7 @@
 
 #include "renzy/search.hpp"
 
+#include <algorithm>
 #include <vector>
 
 namespace renzy::chess {
@@ -35,18 +36,23 @@ inline int decode_score(int score, unsigned ply) {
 
 class TranspositionTable {
 public:
-    explicit TranspositionTable(std::size_t bytes, bool clustered = false) {
-        std::size_t capacity = bytes / sizeof(HashEntry);
+    explicit TranspositionTable(std::size_t bytes, bool clustered = false,
+                                bool aging = false) {
+        std::size_t capacity = bytes / (sizeof(HashEntry) + (aging ? 1 : 0));
         if (!capacity) return;
         std::size_t slots = 1;
         while (slots <= capacity / 2) slots *= 2;
         entries_.resize(slots);
         clustered_ = clustered && slots >= 2;
+        if (aging) ages_.resize(slots);
     }
 
     std::size_t bytes() const {
-        return entries_.size() * sizeof(HashEntry);
+        return entries_.size() * sizeof(HashEntry) + ages_.size();
     }
+
+    void new_generation() { ++generation_; }
+    std::uint64_t rejections() const { return rejections_; }
 
     const HashEntry* find(std::uint64_t key, std::uint64_t context = 0) const {
         if (entries_.empty()) return nullptr;
@@ -75,15 +81,33 @@ public:
                 victim = &slot;
                 break;
             }
-            if (quality(slot) < quality(*victim)) victim = &slot;
+            if (replacement_quality(slot) < replacement_quality(*victim)) victim = &slot;
         }
         entry.valid = true;
+        const auto index = static_cast<std::size_t>(victim - entries_.data());
+        const bool same = victim->valid && victim->key == entry.key &&
+                          victim->context == entry.context;
+        if (!ages_.empty() && !same && victim->valid &&
+            quality(entry) + 4 < replacement_quality(*victim)) {
+            ++rejections_;
+            return;
+        }
         *victim = entry;
+        if (!ages_.empty()) ages_[index] = generation_;
     }
 
 private:
     std::vector<HashEntry> entries_;
     bool clustered_ = false;
+    std::vector<std::uint8_t> ages_;
+    std::uint8_t generation_ = 0;
+    std::uint64_t rejections_ = 0;
+    int replacement_quality(const HashEntry& entry) const {
+        if (ages_.empty() || !entry.valid) return quality(entry);
+        const auto age = static_cast<std::uint8_t>(generation_ -
+            ages_[static_cast<std::size_t>(&entry - entries_.data())]);
+        return std::max(0, quality(entry) - 4 * std::min<int>(age, 16));
+    }
 
     std::size_t ways() const { return clustered_ ? 2 : 1; }
     std::size_t bucket(std::uint64_t key) const {

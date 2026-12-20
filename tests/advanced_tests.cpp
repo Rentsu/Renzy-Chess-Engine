@@ -128,6 +128,8 @@ int main() {
                 mate_limits.late_prune = true;
                 mate_limits.q_prune = true;
                 mate_limits.mate_safety = true;
+                mate_limits.fast_picker = true;
+                mate_limits.hash_age = true;
                 const auto result = search(pos, mate_limits);
                 if (!result.completed || result.score != mate_score - static_cast<int>(plies))
                     std::cerr << "Fixture " << fen << " plies " << plies

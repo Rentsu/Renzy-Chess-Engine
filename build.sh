@@ -56,3 +56,7 @@ build/rce_endgame_tests
     src/chess.cpp src/search.cpp src/evaluation.cpp src/endgame.cpp tests/selective_tests.cpp \
     -o build/rce_selective_tests
 build/rce_selective_tests
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Wpedantic -Iinclude \
+    src/chess.cpp src/search.cpp src/evaluation.cpp src/endgame.cpp tests/mobile_tests.cpp \
+    -o build/rce_mobile_tests
+build/rce_mobile_tests

@@ -16,6 +16,7 @@ POSITIONS = [
     ("rook endgame", "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", 6, 6, ""),
     ("rook deep", "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", 8, 6, ""),
     ("opening depth eight", "startpos", 8, 6, ""),
+    ("rook depth nine", "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", 9, 6, ""),
     ("mate in three regression", "k7/8/8/8/3K4/8/1Q6/8 w - - 0 1", 5, 6, "mate:3"),
     ("hanging queen", "4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1", 3, 6, "e4d5"),
     ("promotion", "7k/P7/8/8/8/8/8/4K3 w - - 0 1", 1, 0, "a7a8q"),
@@ -89,13 +90,19 @@ def run(engine, position, mode, runs, pawn_slots=None):
                 singular_probes=first.get("Singular probes", 0),
                 singular_extensions=first.get("Singular extensions", 0),
                 late_prunes=first.get("Late prunes", 0),
-                q_prunes=first.get("Q prunes", 0))
+                q_prunes=first.get("Q prunes", 0),
+                picker_nodes=first.get("Picker nodes", 0),
+                picker_moves=first.get("Picker moves", 0),
+                picker_rated=first.get("Picker rated", 0),
+                hash_rejections=first.get("Hash rejections", 0))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", default="./build/rce")
-    parser.add_argument("--baseline", help="Original Build 011 binary; otherwise use compatibility mode")
+    parser.add_argument("--baseline", help="Original Build 012 binary; otherwise use compatibility mode")
+    parser.add_argument("--hash-age", action="store_true",
+                        help="Also test the experimental age-aware hash")
     parser.add_argument("--experimental", action="store_true",
                         help="Also test all selective search features")
     parser.add_argument("--runs", type=int, default=3)
@@ -111,14 +118,16 @@ def main():
                 continue
             for label, slots in [("uncached", 0), ("cached", 4096)]:
                 rows.append(dict(engine=label,
-                                 **run(args.engine, position, ("1", "0", "0", "0", "1"), args.runs, slots)))
+                                 **run(args.engine, position, ("1", "0", "0", "0", "1", "1", "0"), args.runs, slots)))
     else:
         for position in POSITIONS:
             for label, path, mode in [
-                ("011" if args.baseline else "compat", args.baseline or args.engine,
-                 None if args.baseline else ("0", "0", "0", "0", "0")),
-                ("012", args.engine, ("1", "0", "0", "0", "1")),
-                *([("experimental", args.engine, ("1", "1", "1", "1", "1"))]
+                ("012" if args.baseline else "compat", args.baseline or args.engine,
+                 None if args.baseline else ("1", "0", "0", "0", "1", "0", "0")),
+                ("013", args.engine, ("1", "0", "0", "0", "1", "1", "0")),
+                *([("hash_age", args.engine, ("1", "0", "0", "0", "1", "1", "1"))]
+                  if args.hash_age else []),
+                *([("experimental", args.engine, ("1", "1", "1", "1", "1", "1", "1"))]
                   if args.experimental else []),
             ]:
                 rows.append(dict(engine=label, **run(path, position, mode, args.runs)))

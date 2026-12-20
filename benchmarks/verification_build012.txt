@@ -1,0 +1,42 @@
+Build 012 verification
+Host: x86_64, GCC 14.2.0, C++17, -O2
+Build: ./build.sh (exit 0, no compiler warnings)
+Core: 27,317 assertions
+Search: 418 assertions
+Hash: 17,588 assertions
+Evaluation: 24,014 assertions
+Optimization: 360 assertions
+Advanced: 419 assertions; 48 distinct independently verified mate-in-two
+and 12 mate-in-three positions.
+UCI: 25 assertions
+Modern: 66 assertions
+Performance: 89,656 assertions (9,960 differential positions)
+Positional: 29,315 assertions (4,884 differential positions)
+Endgame: 443,849 assertions (all 165,676 legal canonical KPK positions,
+111,282 theoretical wins, 54,394 draws, max DTC 38 plies)
+Selective: 64 assertions (including successful singular extensions,
+late and quiescence pruning, history, mate safety, PV and node/stop limits).
+Total: 633,091 assertions.
+Selective ASan/UBSan: 64 assertions passed, leak checking disabled.
+Generator regeneration byte-for-byte identical.
+Initial position perft 5: 4,865,609.
+Actual 011 compatibility: all 21 fixtures matched nodes, moves and score.
+Basic tactics: 011 4/5, 012 5/5; both KPK diagnostics 6/6.
+Both disagree with the same two historical shallow-q reference moves.
+The new mate-in-three regression is a real forced mate verified by
+exhaustive independent oracle. 011 scored +1093 cp; 012 scored mate in 3.
+32 paired games per setting, 120-ply cap:
+- Default 5000 nodes/move: 9 wins, 11 losses, 9 draws, 3 unfinished.
+- Experimental 5000 nodes/move: 10 wins, 10 losses, 9 draws, 3 unfinished.
+- Default 12 ms/move: 10 wins, 10 losses, 9 draws, 3 unfinished.
+All results from 012 perspective; baseline mode is 011 compatibility.
+No illegal moves. Total 96 games; no Elo claim.
+Conversion fixtures are intentionally materially asymmetric and paired
+by color. Unfinished games are not draws.
+CMake and Android ARM64 cross-build/device execution unverified.
+Eight performance fixtures, five runs per configuration:
+011: 1,362,784 nodes; summed medians 1.862075 s.
+012 default: 1,222,035 nodes (-10.33%); 1.729686 s (-7.11%).
+012 experimental: 1,378,426 nodes; 2.164631 s.
+Experimental diagnostics: 79 singular probes, 2 extensions, 51,371
+late prunes and 21,807 q prunes across all 21 fixtures.

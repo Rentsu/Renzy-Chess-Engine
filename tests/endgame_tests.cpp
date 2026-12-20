@@ -79,6 +79,7 @@ SearchLimits current(unsigned depth) {
     limits.adaptive_lmr = true;
     limits.positional = true;
     limits.endgame = true;
+    limits.fast_picker = true;
     return limits;
 }
 

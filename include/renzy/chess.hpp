@@ -88,6 +88,9 @@ private:
     std::uint64_t state_key() const;
     bool attacked(int square, Color by) const;
     std::vector<Move> pseudo_moves(bool tactical_only = false) const;
+    void pseudo_moves_into(std::vector<Move>& moves, bool tactical_only) const;
+    void legal_moves_into(std::vector<Move>& moves, bool tactical_only) const;
+    bool has_legal_move_into(std::vector<Move>& scratch) const;
     Bitboard pinned_pieces() const;
     bool legal_candidate(const Move& move, bool checked, Bitboard pinned) const;
     std::vector<Move> filtered_moves(bool tactical_only) const;

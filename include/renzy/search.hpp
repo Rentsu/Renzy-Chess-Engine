@@ -49,6 +49,11 @@ struct SearchLimits {
     bool late_prune = false;
     bool q_prune = false;
     bool mate_safety = false;
+    bool fast_picker = false;
+    bool hash_age = false;
+    // Soft limit is checked only between fully completed iterations.
+    // Zero disables soft time control; time_limit remains the hard limit.
+    std::chrono::milliseconds soft_time_limit{0};
 
 };
 
@@ -84,6 +89,12 @@ struct SearchResult {
     std::uint64_t singular_extensions = 0;
     std::uint64_t late_prunes = 0;
     std::uint64_t q_prunes = 0;
+    std::uint64_t picker_nodes = 0;
+    std::uint64_t picker_moves = 0;
+    std::uint64_t picker_rated = 0;
+    std::uint64_t hash_rejections = 0;
+    unsigned stable_iterations = 0;
+    bool soft_stopped = false;
     std::vector<Move> pv;
 };
 
