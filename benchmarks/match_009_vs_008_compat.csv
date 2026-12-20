@@ -1,0 +1,13 @@
+position,009_color,nodes_per_move,max_plies,result,reason,plies
+initial,white,8000,120,unfinished,ply-cap,120
+initial,black,8000,120,unfinished,ply-cap,120
+Italian,white,8000,120,unfinished,ply-cap,120
+Italian,black,8000,120,unfinished,ply-cap,120
+middlegame,white,8000,120,unfinished,ply-cap,120
+middlegame,black,8000,120,unfinished,ply-cap,120
+kiwipete,white,8000,120,008,mate,70
+kiwipete,black,8000,120,009,mate,70
+pawn-endgame,white,8000,120,draw,repetition,16
+pawn-endgame,black,8000,120,draw,repetition,16
+rook-endgame,white,8000,120,draw,material,46
+rook-endgame,black,8000,120,draw,material,46

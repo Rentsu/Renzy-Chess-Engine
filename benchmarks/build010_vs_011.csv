@@ -1,0 +1,37 @@
+engine,position,category,requested_depth,qdepth,completed_depth,complete,nodes,seconds,nps,move,score,expected,tactical_pass,reductions,check_extensions,aspiration_retries,null_cutoffs,draw_nodes,deep_reductions,futility_skips,pawn_probes,pawn_hits,pawn_bytes,kpk_draw_cutoffs
+010,opening,performance,6,6,6,True,28495,0.034727,820553,b1c3,0,,,1081,0,2,0,0,0,0,18627,12873,196608,0
+011,opening,performance,6,6,6,True,28495,0.034692,821378,b1c3,0,,,1081,0,2,0,0,0,0,18627,12873,196608,0
+010,opening deep,performance,7,6,7,True,76794,0.084780,905804,b1c3,40,,,3973,0,3,1,0,0,0,46057,31073,196608,0
+011,opening deep,performance,7,6,7,True,76794,0.086035,892590,b1c3,40,,,3973,0,3,1,0,0,0,46057,31073,196608,0
+010,kiwipete,performance,4,6,4,True,44563,0.076708,580943,e2a6,8,,,0,502,1,0,0,0,0,36145,27881,196608,0
+011,kiwipete,performance,4,6,4,True,44563,0.081264,548375,e2a6,8,,,0,502,1,0,0,0,0,36145,27881,196608,0
+010,middlegame,performance,5,6,5,True,34383,0.046638,737233,d4c5,400,,,1029,16,1,9,0,0,0,25027,20975,196608,0
+011,middlegame,performance,5,6,5,True,34383,0.047453,724567,d4c5,400,,,1029,16,1,9,0,0,0,25027,20975,196608,0
+010,middlegame deep,performance,6,6,6,True,190929,0.237054,805424,d4c5,358,,,3688,41,2,33,0,0,0,136355,118927,196608,0
+011,middlegame deep,performance,6,6,6,True,190929,0.237265,804708,d4c5,358,,,3688,41,2,33,0,0,0,136355,118927,196608,0
+010,rook endgame,performance,6,6,6,True,10597,0.009688,1093848,b4c4,29,,,329,0,0,0,0,0,0,6548,6219,196608,0
+011,rook endgame,performance,6,6,6,True,10608,0.010215,1038463,b4c4,29,,,329,0,0,0,0,0,0,6556,6227,196608,0
+010,hanging queen,tactical,3,6,3,True,75,0.001108,67712,e4d5,165,e4d5,True,0,0,0,0,1,0,0,50,46,196608,0
+011,hanging queen,tactical,3,6,3,True,47,0.000985,47697,e4d5,0,e4d5,True,0,0,0,0,0,0,0,28,25,196608,3
+010,promotion,tactical,1,0,1,True,10,0.001054,9489,a7a8q,1007,a7a8q,True,0,0,0,0,2,0,0,8,5,196608,0
+011,promotion,tactical,1,0,1,True,10,0.000993,10067,a7a8q,1007,a7a8q,True,0,0,0,0,2,0,0,2,0,196608,0
+010,mate in one,tactical,1,6,1,True,30,0.001002,29954,f7g7,29999,mate:1,True,0,0,0,0,1,0,0,12,11,196608,0
+011,mate in one,tactical,1,6,1,True,30,0.000967,31036,f7g7,29999,mate:1,True,0,0,0,0,1,0,0,12,11,196608,0
+010,horizon A,legacy_reference,1,1,1,True,46,0.001054,43649,b7b5,-60,c8e6,False,0,2,0,0,0,0,0,43,22,196608,0
+011,horizon A,legacy_reference,1,1,1,True,46,0.001106,41586,b7b5,-60,c8e6,False,0,2,0,0,0,0,0,43,22,196608,0
+010,horizon B,legacy_reference,1,1,1,True,32,0.001100,29094,h6g4,-46,d7d6,False,0,3,0,0,0,0,0,28,9,196608,0
+011,horizon B,legacy_reference,1,1,1,True,32,0.000953,33586,h6g4,-46,d7d6,False,0,3,0,0,0,0,0,28,9,196608,0
+010,kpk promote,endgame,3,6,3,True,179,0.001094,163657,e7e8q,1061,e7e8q,True,0,0,0,0,37,0,0,102,99,196608,0
+011,kpk promote,endgame,3,6,3,True,125,0.001048,119255,e7e8q,1061,e7e8q,True,0,0,0,0,19,0,0,55,53,196608,18
+010,kpk rook pawn draw,endgame,4,6,4,True,69,0.001044,66105,c6d6,0,wdl:draw,True,0,0,0,0,26,0,0,15,14,196608,0
+011,kpk rook pawn draw,endgame,4,6,4,True,32,0.000998,32058,c6d6,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,28
+010,kpk opposition draw,endgame,4,6,4,True,194,0.001094,177375,e4d4,160,wdl:draw,False,0,0,0,0,0,0,0,126,124,196608,0
+011,kpk opposition draw,endgame,4,6,4,True,20,0.000919,21759,e4f4,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,16
+010,kpk opposition win,endgame,4,6,4,True,247,0.001121,220363,e6f6,-160,wdl:loss,True,0,0,0,0,0,0,0,132,130,196608,0
+011,kpk opposition win,endgame,4,6,4,True,184,0.001035,177706,e6f6,-470,wdl:loss,True,0,0,0,0,0,0,0,0,0,196608,19
+010,kpk rook underpromotion,endgame,1,0,1,True,11,0.000975,11283,c7c8r,682,c7c8r,True,0,0,0,0,2,0,0,8,6,196608,0
+011,kpk rook underpromotion,endgame,1,0,1,True,11,0.001031,10669,c7c8r,682,c7c8r,True,0,0,0,0,2,0,0,2,1,196608,3
+010,kpk black pawn draw,endgame,4,6,4,True,69,0.001136,60718,c3d3,0,wdl:draw,True,0,0,0,0,26,0,0,15,14,196608,0
+011,kpk black pawn draw,endgame,4,6,4,True,32,0.000955,33491,c3d3,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,28
+010,poisoned capture,tactical,1,6,1,True,52,0.000997,52171,e4e8,380,!e4d5,True,0,0,0,0,0,0,0,41,36,196608,0
+011,poisoned capture,tactical,1,6,1,True,52,0.001020,50968,e4e8,380,!e4d5,True,0,0,0,0,0,0,0,39,35,196608,2

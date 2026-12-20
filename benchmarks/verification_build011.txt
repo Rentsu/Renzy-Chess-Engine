@@ -1,0 +1,31 @@
+Build 011 verification
+Host: x86_64, GCC 14.2.0, C++17, -O2
+Build: ./build.sh (exit 0, no compiler warnings)
+Core: 27,317 assertions
+Search: 418 assertions
+Hash: 17,588 assertions
+Evaluation: 24,014 assertions
+Optimization: 360 assertions
+Advanced: 155 assertions (20 oracle-verified mate-in-two positions)
+UCI: 20 assertions
+Modern: 66 assertions
+Performance: 89,656 assertions (9,960 differential positions)
+Positional: 29,315 assertions (4,884 differential positions)
+Endgame: 443,849 assertions (all 165,676 legal canonical KPK positions,
+111,282 theoretical wins, 54,394 draws, max DTC 38 plies,
+100 optimal-WDL searches, symmetry, underpromotion and heuristic tests).
+Total: 632,758 assertions.
+Endgame ASan/UBSan: all 443,849 assertions passed; leak checking disabled.
+Generator regeneration byte-for-byte identical.
+Initial position perft 5: 4,865,609.
+Actual Build 010 vs 011: six performance positions, 385,761 vs 385,772
+nodes; five-run summed median 0.489595 vs 0.496924 seconds.
+All 18 fixtures reproduced with Build 011 compatibility flags.
+Both passed 4/4 basic tactical checks and differed from 2 historical
+shallow-q references. KPK diagnostics: 010 5/6, 011 6/6.
+26 paired games, 12 ms/move, 120-ply cap: 7 wins, 7 losses, 10 draws,
+2 unfinished for 011. No illegal moves. Baseline is compatibility mode.
+14 games per tuning config at 1500 nodes/move, 80-ply cap:
+default and zero race/opposition weights both 5 wins, 3 losses,
+4 draws, 2 unfinished. No conclusive weight improvement.
+No Elo estimate. CMake and Android ARM64 execution unverified.

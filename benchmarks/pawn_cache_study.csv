@@ -1,0 +1,13 @@
+engine,position,category,requested_depth,qdepth,completed_depth,complete,nodes,seconds,nps,move,score,expected,tactical_pass,reductions,check_extensions,aspiration_retries,null_cutoffs,draw_nodes,deep_reductions,futility_skips,pawn_probes,pawn_hits,pawn_bytes
+uncached,opening,performance,6,6,6,True,28495,0.034498,825995,b1c3,0,,,1081,0,2,0,0,0,0,0,0,0
+cached,opening,performance,6,6,6,True,28495,0.032937,865126,b1c3,0,,,1081,0,2,0,0,0,0,18627,12873,196608
+uncached,opening deep,performance,7,6,7,True,76794,0.093425,821981,b1c3,40,,,3973,0,3,1,0,0,0,0,0,0
+cached,opening deep,performance,7,6,7,True,76794,0.084390,909988,b1c3,40,,,3973,0,3,1,0,0,0,46057,31073,196608
+uncached,kiwipete,performance,4,6,4,True,44563,0.086828,513233,e2a6,8,,,0,502,1,0,0,0,0,0,0,0
+cached,kiwipete,performance,4,6,4,True,44563,0.080495,553611,e2a6,8,,,0,502,1,0,0,0,0,36145,27881,196608
+uncached,middlegame,performance,5,6,5,True,34383,0.051611,666189,d4c5,400,,,1029,16,1,9,0,0,0,0,0,0
+cached,middlegame,performance,5,6,5,True,34383,0.045817,750434,d4c5,400,,,1029,16,1,9,0,0,0,25027,20975,196608
+uncached,middlegame deep,performance,6,6,6,True,190929,0.255483,747326,d4c5,358,,,3688,41,2,33,0,0,0,0,0,0
+cached,middlegame deep,performance,6,6,6,True,190929,0.232269,822017,d4c5,358,,,3688,41,2,33,0,0,0,136355,118927,196608
+uncached,rook endgame,performance,6,6,6,True,10597,0.011750,901849,b4c4,29,,,329,0,0,0,0,0,0,0,0,0
+cached,rook endgame,performance,6,6,6,True,10597,0.011921,888958,b4c4,29,,,329,0,0,0,0,0,0,6548,6219,196608

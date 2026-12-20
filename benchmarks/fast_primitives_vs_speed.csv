@@ -1,0 +1,25 @@
+engine,position,requested_depth,qdepth,completed_depth,complete,nodes,seconds,nps,move,score,expected,tactical_pass,reductions,check_extensions,aspiration_retries,null_cutoffs,draw_nodes,deep_reductions,futility_skips
+compat,opening,6,6,6,True,29484,0.030725,959597,b1c3,0,,,1098,0,2,0,0,0,0
+009,opening,6,6,6,True,29300,0.031498,930203,b1c3,0,,,1081,0,2,0,0,0,0
+compat,opening deep,7,6,7,True,139640,0.150016,930834,c2c4,28,,,5373,2,2,0,0,0,0
+009,opening deep,7,6,7,True,103054,0.116660,883370,c2c4,28,,,4421,2,2,0,0,24,0
+compat,kiwipete,4,6,4,True,43507,0.071292,610265,e2a6,27,,,0,497,1,0,0,0,0
+009,kiwipete,4,6,4,True,42960,0.074253,578561,e2a6,27,,,0,496,1,0,0,0,0
+compat,middlegame,5,6,5,True,42247,0.056927,742125,d4c5,390,,,1100,57,1,7,0,0,0
+009,middlegame,5,6,5,True,38282,0.052346,731321,d4c5,390,,,1097,52,1,7,0,0,0
+compat,middlegame deep,6,6,6,True,148524,0.187809,790825,d4c5,370,,,2963,71,1,17,0,0,0
+009,middlegame deep,6,6,6,True,145368,0.180349,806037,d4c5,370,,,2963,59,1,17,0,0,0
+compat,rook endgame,6,6,6,True,9543,0.008818,1082221,b4f4,54,,,287,0,1,0,0,0,0
+009,rook endgame,6,6,6,True,9393,0.009457,993226,b4f4,54,,,287,0,1,0,0,0,0
+compat,hanging queen,3,6,3,True,75,0.000927,80941,e4d5,192,e4d5,True,0,0,0,0,1,0,0
+009,hanging queen,3,6,3,True,75,0.000981,76489,e4d5,192,e4d5,True,0,0,0,0,1,0,0
+compat,promotion,1,0,1,True,10,0.001622,6166,a7a8q,938,a7a8q,True,0,0,0,0,2,0,0
+009,promotion,1,0,1,True,10,0.001001,9986,a7a8q,938,a7a8q,True,0,0,0,0,2,0,0
+compat,mate in one,1,6,1,True,30,0.001094,27428,f7g7,29999,mate:1,True,0,0,0,0,1,0,0
+009,mate in one,1,6,1,True,30,0.001167,25714,f7g7,29999,mate:1,True,0,0,0,0,1,0,0
+compat,horizon A,1,1,1,True,54,0.001016,53165,c8e6,-94,c8e6,True,0,4,0,0,0,0,0
+009,horizon A,1,1,1,True,54,0.001000,53974,c8e6,-94,c8e6,True,0,4,0,0,0,0,0
+compat,horizon B,1,1,1,True,32,0.000997,32100,d7d6,-26,d7d6,True,0,3,0,0,0,0,0
+009,horizon B,1,1,1,True,32,0.000979,32687,d7d6,-26,d7d6,True,0,3,0,0,0,0,0
+compat,poisoned capture,1,6,1,True,51,0.001006,50708,e4e8,374,!e4d5,True,0,0,0,0,0,0,0
+009,poisoned capture,1,6,1,True,51,0.000967,52714,e4e8,374,!e4d5,True,0,0,0,0,0,0,0

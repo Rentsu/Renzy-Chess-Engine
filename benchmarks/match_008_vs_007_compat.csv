@@ -1,0 +1,9 @@
+position,008_color,nodes_per_move,max_plies,result,reason,plies
+initial,white,5000,100,unfinished,ply-cap,100
+initial,black,5000,100,unfinished,ply-cap,100
+Italian,white,5000,100,draw,repetition,77
+Italian,black,5000,100,draw,repetition,89
+middlegame,white,5000,100,unfinished,ply-cap,100
+middlegame,black,5000,100,draw,repetition,71
+rook-endgame,white,5000,100,draw,material,22
+rook-endgame,black,5000,100,draw,material,20

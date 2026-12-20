@@ -1,0 +1,25 @@
+engine,position,category,requested_depth,qdepth,completed_depth,complete,nodes,seconds,nps,move,score,expected,tactical_pass,reductions,check_extensions,aspiration_retries,null_cutoffs,draw_nodes,deep_reductions,futility_skips,pawn_probes,pawn_hits,pawn_bytes
+009,opening,performance,6,6,6,True,29300,0.030189,970546,b1c3,0,,,1081,0,2,0,0,0,0,0,0,0
+010,opening,performance,6,6,6,True,28495,0.030375,938104,b1c3,0,,,1081,0,2,0,0,0,0,18627,12873,196608
+009,opening deep,performance,7,6,7,True,103054,0.111715,922472,c2c4,28,,,4421,2,2,0,0,24,0,0,0,0
+010,opening deep,performance,7,6,7,True,76794,0.084599,907739,b1c3,40,,,3973,0,3,1,0,0,0,46057,31073,196608
+009,kiwipete,performance,4,6,4,True,42960,0.070908,605855,e2a6,27,,,0,496,1,0,0,0,0,0,0,0
+010,kiwipete,performance,4,6,4,True,44563,0.077995,571359,e2a6,8,,,0,502,1,0,0,0,0,36145,27881,196608
+009,middlegame,performance,5,6,5,True,38282,0.048495,789398,d4c5,390,,,1097,52,1,7,0,0,0,0,0,0
+010,middlegame,performance,5,6,5,True,34383,0.042341,812052,d4c5,400,,,1029,16,1,9,0,0,0,25027,20975,196608
+009,middlegame deep,performance,6,6,6,True,145368,0.185156,785111,d4c5,370,,,2963,59,1,17,0,0,0,0,0,0
+010,middlegame deep,performance,6,6,6,True,190929,0.236985,805659,d4c5,358,,,3688,41,2,33,0,0,0,136355,118927,196608
+009,rook endgame,performance,6,6,6,True,9393,0.009170,1024354,b4f4,54,,,287,0,1,0,0,0,0,0,0,0
+010,rook endgame,performance,6,6,6,True,10597,0.011195,946575,b4c4,29,,,329,0,0,0,0,0,0,6548,6219,196608
+009,hanging queen,tactical,3,6,3,True,75,0.000969,77388,e4d5,192,e4d5,True,0,0,0,0,1,0,0,0,0,0
+010,hanging queen,tactical,3,6,3,True,75,0.001154,64973,e4d5,165,e4d5,True,0,0,0,0,1,0,0,50,46,196608
+009,promotion,tactical,1,0,1,True,10,0.000935,10698,a7a8q,938,a7a8q,True,0,0,0,0,2,0,0,0,0,0
+010,promotion,tactical,1,0,1,True,10,0.000937,10674,a7a8q,1007,a7a8q,True,0,0,0,0,2,0,0,8,5,196608
+009,mate in one,tactical,1,6,1,True,30,0.000964,31106,f7g7,29999,mate:1,True,0,0,0,0,1,0,0,0,0,0
+010,mate in one,tactical,1,6,1,True,30,0.001101,27239,f7g7,29999,mate:1,True,0,0,0,0,1,0,0,12,11,196608
+009,horizon A,legacy_reference,1,1,1,True,54,0.001004,53759,c8e6,-94,c8e6,True,0,4,0,0,0,0,0,0,0,0
+010,horizon A,legacy_reference,1,1,1,True,46,0.001059,43446,b7b5,-60,c8e6,False,0,2,0,0,0,0,0,43,22,196608
+009,horizon B,legacy_reference,1,1,1,True,32,0.000918,34873,d7d6,-26,d7d6,True,0,3,0,0,0,0,0,0,0,0
+010,horizon B,legacy_reference,1,1,1,True,32,0.000991,32283,h6g4,-46,d7d6,False,0,3,0,0,0,0,0,28,9,196608
+009,poisoned capture,tactical,1,6,1,True,51,0.000938,54384,e4e8,374,!e4d5,True,0,0,0,0,0,0,0,0,0,0
+010,poisoned capture,tactical,1,6,1,True,52,0.001115,46630,e4e8,380,!e4d5,True,0,0,0,0,0,0,0,41,36,196608

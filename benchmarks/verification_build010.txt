@@ -1,0 +1,29 @@
+Build 010 verification
+Host: x86_64, GCC 14.2.0, C++17, -O2
+Build: ./build.sh
+Core: 27,317 assertions passed
+Search: 418 assertions passed
+Hash: 17,588 assertions passed
+Evaluation: 24,014 assertions passed
+Optimization: 360 assertions passed
+Advanced: 155 assertions passed (20 oracle-proven mate-in-two fixtures with positional mode)
+Modern: 66 assertions passed
+UCI subprocess: 19 assertions passed
+Performance: 89,656 assertions on 9,960 differential positions
+Positional: 29,315 assertions on 4,884 differential positions
+Positional ASan/UBSan: 29,315 assertions passed; leak detection disabled
+Total: 188,908 assertions (timed PV lengths can vary).
+No compiler warnings in final build.
+Initial position perft depth 5: 4,865,609.
+009 compatibility reproduced all 12 cases (nodes, move, score).
+Actual 009 vs 010: 368,357 vs 385,761 nodes (+4.72%); summed median
+search time 0.455633 vs 0.483490 seconds (+6.11%).
+Both passed 4/4 basic tactical checks; 010 differed on 2 historical
+q-depth-1 reference moves (see README).
+Pawn cache 217,948 / 268,759 hits (81.09%), 196,608 bytes.
+Cached vs uncached identical search results; 0.487829 vs 0.533595 seconds
+summed median time (8.58% less).
+Equal-time match: 16 games, 15 ms/move, 120-ply cap, 6 wins, 4 losses,
+2 draws, 4 unfinished. Paired conversion fixtures are intentionally unequal
+by color. No illegal moves or Elo estimate. Includes move logs and time/depth stats.
+CMake and Android ARM64 cross-build/device execution not verified.
