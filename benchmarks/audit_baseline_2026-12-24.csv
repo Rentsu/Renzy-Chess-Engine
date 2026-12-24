@@ -1,0 +1,45 @@
+engine,position,category,requested_depth,qdepth,completed_depth,complete,nodes,seconds,nps,move,score,expected,tactical_pass,reductions,check_extensions,aspiration_retries,null_cutoffs,draw_nodes,deep_reductions,futility_skips,pawn_probes,pawn_hits,pawn_bytes,kpk_draw_cutoffs,counter_cutoffs,continuation_updates,singular_probes,singular_extensions,late_prunes,q_prunes,picker_nodes,picker_moves,picker_rated,hash_rejections
+compat,opening,performance,6,6,6,True,26701,0.031438,849317,b1c3,0,,,1077,0,2,0,0,0,0,16656,11987,196608,0,2555,5050,0,0,0,0,0,0,0,0
+013,opening,performance,6,6,6,True,26701,0.028511,936532,b1c3,0,,,1077,0,2,0,0,0,0,16656,11987,196608,0,2555,5050,0,0,0,0,12063,26508,158237,0
+compat,opening deep,performance,7,6,7,True,70832,0.079868,886864,b1c3,40,,,3976,0,3,1,0,0,0,40615,28399,196608,0,7043,13949,0,0,0,0,0,0,0,0
+013,opening deep,performance,7,6,7,True,70832,0.074018,956959,b1c3,40,,,3976,0,3,1,0,0,0,40615,28399,196608,0,7043,13949,0,0,0,0,33304,70569,464188,0
+compat,kiwipete,performance,4,6,4,True,44563,0.080353,554588,e2a6,8,,,0,502,1,0,0,0,0,36145,27881,196608,0,0,15,0,0,0,0,0,0,0,0
+013,kiwipete,performance,4,6,4,True,44563,0.076817,580119,e2a6,8,,,0,502,1,0,0,0,0,36145,27881,196608,0,0,15,0,0,0,0,13083,44312,165378,0
+compat,middlegame,performance,5,6,5,True,34329,0.047546,722010,d4c5,400,,,1029,16,1,9,0,0,0,24936,20930,196608,0,1286,2581,0,0,0,0,0,0,0,0
+013,middlegame,performance,5,6,5,True,34329,0.044492,771575,d4c5,400,,,1029,16,1,9,0,0,0,24936,20930,196608,0,1286,2581,0,0,0,0,12770,34026,175027,0
+compat,middlegame deep,performance,6,6,6,True,193388,0.263568,733731,d4c5,358,,,3740,42,2,33,0,0,0,139339,121084,196608,0,3579,9868,0,0,0,0,0,0,0,0
+013,middlegame deep,performance,6,6,6,True,193388,0.246606,784198,d4c5,358,,,3740,42,2,33,0,0,0,139339,121084,196608,0,3579,9868,0,0,0,0,65086,192887,1029292,0
+compat,rook endgame,performance,6,6,6,True,10464,0.011860,882256,b4c4,29,,,331,0,0,0,0,0,0,6547,6221,196608,0,358,1160,0,0,0,0,0,0,0,0
+013,rook endgame,performance,6,6,6,True,10464,0.010963,954527,b4c4,29,,,331,0,0,0,0,0,0,6547,6221,196608,0,358,1160,0,0,0,0,5342,10363,47400,0
+compat,rook deep,performance,8,6,8,True,91101,0.093249,976964,b4f4,16,,,3765,1,0,0,0,58,0,55937,54011,196608,0,3087,12135,0,0,0,0,0,0,0,0
+013,rook deep,performance,8,6,8,True,91101,0.084513,1077953,b4f4,16,,,3765,1,0,0,0,58,0,55937,54011,196608,0,3087,12135,0,0,0,0,45425,90931,418182,0
+compat,opening depth eight,performance,8,6,8,True,750657,0.987706,760000,b1c3,0,,,20845,65,4,8,0,450,0,469421,305553,196608,0,70035,149686,0,0,0,0,0,0,0,0
+013,opening depth eight,performance,8,6,8,True,750657,0.902683,831584,b1c3,0,,,20845,65,4,8,0,450,0,469421,305553,196608,0,70035,149686,0,0,0,0,423294,748569,5373613,0
+compat,rook depth nine,performance,9,6,9,True,246386,0.253826,970689,b4f4,28,,,10801,3,0,0,0,196,0,149318,144540,196608,1,7871,32839,0,0,0,0,0,0,0,0
+013,rook depth nine,performance,9,6,9,True,246386,0.229559,1073301,b4f4,28,,,10801,3,0,0,0,196,0,149318,144540,196608,1,7871,32839,0,0,0,0,124426,246093,1147558,0
+compat,mate in three regression,tactical,5,6,5,True,32115,0.023548,1363781,d4d5,29995,mate:3,True,0,0,1,0,1427,0,0,22578,22577,196608,0,615,1728,0,0,0,0,0,0,0,0
+013,mate in three regression,tactical,5,6,5,True,32115,0.022351,1436855,d4d5,29995,mate:3,True,0,0,1,0,1427,0,0,22578,22577,196608,0,615,1728,0,0,0,0,12073,31945,44029,0
+compat,hanging queen,tactical,3,6,3,True,47,0.001450,32412,e4d5,0,e4d5,True,0,0,0,0,0,0,0,28,25,196608,3,0,0,0,0,0,0,0,0,0,0
+013,hanging queen,tactical,3,6,3,True,47,0.001501,31307,e4d5,0,e4d5,True,0,0,0,0,0,0,0,28,25,196608,3,0,0,0,0,0,0,16,29,247,0
+compat,promotion,tactical,1,0,1,True,10,0.001449,6899,a7a8q,1007,a7a8q,True,0,0,0,0,2,0,0,2,0,196608,0,0,0,0,0,0,0,0,0,0,0
+013,promotion,tactical,1,0,1,True,10,0.001415,7069,a7a8q,1007,a7a8q,True,0,0,0,0,2,0,0,2,0,196608,0,0,0,0,0,0,0,0,0,0,0
+compat,mate in one,tactical,1,6,1,True,30,0.001384,21675,f7g7,29999,mate:1,True,0,0,0,0,1,0,0,12,11,196608,0,0,0,0,0,0,0,0,0,0,0
+013,mate in one,tactical,1,6,1,True,30,0.001468,20436,f7g7,29999,mate:1,True,0,0,0,0,1,0,0,12,11,196608,0,0,0,0,0,0,0,3,2,2,0
+compat,horizon A,legacy_reference,1,1,1,True,46,0.001657,27761,b7b5,-60,c8e6,False,0,2,0,0,0,0,0,43,22,196608,0,0,0,0,0,0,0,0,0,0,0
+013,horizon A,legacy_reference,1,1,1,True,46,0.001433,32092,b7b5,-60,c8e6,False,0,2,0,0,0,0,0,43,22,196608,0,0,0,0,0,0,0,9,10,23,0
+compat,horizon B,legacy_reference,1,1,1,True,32,0.001487,21523,h6g4,-46,d7d6,False,0,3,0,0,0,0,0,28,9,196608,0,0,0,0,0,0,0,0,0,0,0
+013,horizon B,legacy_reference,1,1,1,True,32,0.001447,22115,h6g4,-46,d7d6,False,0,3,0,0,0,0,0,28,9,196608,0,0,0,0,0,0,0,8,9,11,0
+compat,kpk promote,endgame,3,6,3,True,125,0.001594,78443,e7e8q,1061,e7e8q,True,0,0,0,0,19,0,0,55,53,196608,18,3,11,0,0,0,0,0,0,0,0
+013,kpk promote,endgame,3,6,3,True,125,0.001480,84437,e7e8q,1061,e7e8q,True,0,0,0,0,19,0,0,55,53,196608,18,3,11,0,0,0,0,43,92,149,0
+compat,kpk rook pawn draw,endgame,4,6,4,True,32,0.001445,22143,c6d6,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,28,0,0,0,0,0,0,0,0,0,0
+013,kpk rook pawn draw,endgame,4,6,4,True,32,0.001452,22043,c6d6,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,28,0,0,0,0,0,0,0,0,0,0
+compat,kpk opposition draw,endgame,4,6,4,True,20,0.001392,14371,e4f4,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,16,0,0,0,0,0,0,0,0,0,0
+013,kpk opposition draw,endgame,4,6,4,True,20,0.001365,14654,e4f4,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,16,0,0,0,0,0,0,0,0,0,0
+compat,kpk opposition win,endgame,4,6,4,True,184,0.001508,122026,e6f6,-470,wdl:loss,True,0,0,0,0,0,0,0,0,0,196608,19,10,51,0,0,0,0,0,0,0,0
+013,kpk opposition win,endgame,4,6,4,True,184,0.001509,121965,e6f6,-470,wdl:loss,True,0,0,0,0,0,0,0,0,0,196608,19,10,51,0,0,0,0,104,157,426,0
+compat,kpk rook underpromotion,endgame,1,0,1,True,11,0.001435,7668,c7c8r,682,c7c8r,True,0,0,0,0,2,0,0,2,1,196608,3,0,0,0,0,0,0,0,0,0,0
+013,kpk rook underpromotion,endgame,1,0,1,True,11,0.001396,7878,c7c8r,682,c7c8r,True,0,0,0,0,2,0,0,2,1,196608,3,0,0,0,0,0,0,0,0,0,0
+compat,kpk black pawn draw,endgame,4,6,4,True,32,0.001403,22814,c3d3,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,28,0,0,0,0,0,0,0,0,0,0
+013,kpk black pawn draw,endgame,4,6,4,True,32,0.001364,23455,c3d3,0,wdl:draw,True,0,0,0,0,0,0,0,0,0,196608,28,0,0,0,0,0,0,0,0,0,0
+compat,poisoned capture,tactical,1,6,1,True,52,0.001463,35549,e4e8,380,!e4d5,True,0,0,0,0,0,0,0,39,35,196608,2,0,0,0,0,0,0,0,0,0,0
+013,poisoned capture,tactical,1,6,1,True,52,0.001451,35848,e4e8,380,!e4d5,True,0,0,0,0,0,0,0,39,35,196608,2,0,0,0,0,0,0,28,21,31,0
