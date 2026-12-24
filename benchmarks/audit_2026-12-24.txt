@@ -1,0 +1,36 @@
+Renzy Chess Engine audit - 2026-12-24
+
+Environment
+- Host: Linux, GCC 13.3.0
+- Build: C++17, Release
+- Android NDK: not installed in the audit environment
+
+Validation
+- ./build.sh: passed
+- CMake + CTest: 13/13 tests passed
+- Chess core perft:
+  - Start: 1, 20, 400, 8902, 197281, 4865609
+  - Kiwipete: 1, 48, 2039, 97862, 4085603
+  - Endgame: 1, 14, 191, 2812, 43238, 674624
+  - Promotions: 1, 6, 264, 9467, 422333
+  - Promotion mirror: 1, 6, 264, 9467, 422333
+  - Position 5: 1, 44, 1486, 62379, 2103487
+  - Position 6: 1, 46, 2079, 89890, 3894594
+- Kiwipete divide depth 4: 4085603 nodes
+- UCI: 29 assertions passed
+- Hash/search/evaluation/endgame/mobile suites: passed
+
+Benchmark
+- Tool: tools/benchmark.py
+- Runs: 3
+- Details: benchmarks/audit_baseline_2026-12-24.csv
+- 013 compatibility: 22 positions, median NPS 103201, 11 tactical passes
+- 013/compat mode: 22 positions, median NPS 100234, 11 tactical passes
+- Node counts and selected moves were identical within each benchmark position.
+
+Finding
+No confirmed correctness defect or measurably useful optimization was found.
+No engine source or formatting changes are warranted. The existing implementation
+passes the repository's legal-move, draw, transposition-table, tactical, UCI,
+and mobile search regressions. Android ARM64 cross-compilation was not executable
+because no NDK was available in this environment.
