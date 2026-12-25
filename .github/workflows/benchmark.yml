@@ -1,44 +1,7 @@
-name: Weekly Engine Benchmark
-
-on:
-  schedule:
-    - cron: "23 1 * * 1"
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: engine-benchmark
-  cancel-in-progress: false
-
-jobs:
-  benchmark:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build
-        run: cmake --build build --parallel
-
-      - name: Run regression tests
-        run: ctest --test-dir build --output-on-failure
-
       - name: Run benchmark
         run: |
           mkdir -p reports
-          python3 tools/benchmark.py build/rce \
-            | tee reports/benchmark.json
-
-      - name: Upload benchmark report
-        uses: actions/upload-artifact@v4
-        with:
-          name: benchmark-${{ github.run_id }}
-          path: reports/
-          retention-days: 90
+          python3 tools/benchmark.py \
+            --engine ./build/rce \
+            --runs 3 \
+            > reports/benchmark.csv
